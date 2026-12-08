@@ -2,7 +2,6 @@ const express = require("express");
 const ErrorHandler = require("./middleware/error");
 const app = express();
 const cookieParser = require("cookie-parser");
-const bodyParser = require("body-parser");
 
 const cors = require("cors");
 //multer
@@ -10,19 +9,19 @@ const cors = require("cors");
 
 app.use(
   cors({
-    origin: "https://ubuysite.netlify.app",
-    // origin: "http://localhost:3000",
+    // origin: "https://ubuysite.netlify.app",
+    origin: "http://localhost:3000",
     credentials: true,
-  })
+  }),
 );
 
 app.use(express.json());
 app.use(cookieParser());
 app.use(
-  bodyParser.urlencoded({
+  express.urlencoded({
     extended: true,
     // limit: "50mb",
-  })
+  }),
 );
 //multer
 // app.use("/", express.static("./uploads"));
