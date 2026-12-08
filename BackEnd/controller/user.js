@@ -84,6 +84,7 @@ const { isAuthenticated, isAdmin } = require("../middleware/auth");
 router.post("/create-user", async (req, res, next) => {
   try {
     const { name, email, password, avatar } = req.body;
+    console.log("name: ", name, " email: ", email);
     const userEmail = await User.findOne({ email });
 
     if (userEmail) {
