@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeOff, Loader2, Upload, UserCircle } from "lucide-react";
+import { Loader2, Upload, UserCircle } from "lucide-react";
 import { toast } from "sonner";
 import { signupSchema, type SignupFormValues } from "@/schemas/auth";
 import { useRegisterUserMutation } from "@/store/api/authApi";
@@ -20,11 +20,11 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PasswordInput } from "@/components/ui/password-input";
 
 export function SignupPage() {
   const navigate = useNavigate();
   const { isAuthenticated } = useAppSelector((state) => state.auth);
-  const [showPassword, setShowPassword] = useState(false);
   const [avatar, setAvatar] = useState<string>("");
   const [registerUser, { isLoading }] = useRegisterUserMutation();
 
@@ -64,7 +64,7 @@ export function SignupPage() {
     try {
       const res = await registerUser({ ...values, avatar }).unwrap();
       toast.success(
-        res.message || "Check your email to activate your account!"
+        res.message || "Check your email to activate your account!",
       );
       reset();
       setAvatar("");
@@ -120,28 +120,12 @@ export function SignupPage() {
 
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="new-password"
-                  placeholder="••••••••"
-                  className="pr-10"
-                  {...register("password")}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
-                </button>
-              </div>
+              <PasswordInput
+                id="password"
+                autoComplete="new-password"
+                placeholder="••••••••"
+                {...register("password")}
+              />
               {errors.password && (
                 <p className="text-xs text-destructive" role="alert">
                   {errors.password.message}
@@ -180,7 +164,10 @@ export function SignupPage() {
         </form>
         <CardFooter className="justify-center text-sm text-muted-foreground">
           Already have an account?{" "}
-          <Link to="/login" className="ml-1 font-medium text-primary hover:underline">
+          <Link
+            to="/login"
+            className="ml-1 font-medium text-primary hover:underline"
+          >
             Sign In
           </Link>
         </CardFooter>

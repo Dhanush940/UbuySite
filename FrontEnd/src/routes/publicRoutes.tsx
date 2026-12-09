@@ -1,42 +1,26 @@
 import type { RouteObject } from "react-router-dom";
+import { AboutPage } from "@/pages/AboutPage";
+import { BestSellingPage } from "@/pages/BestSellingPage";
+import { CareersPage } from "@/pages/CareersPage";
 import { ComingSoonPage } from "@/pages/ComingSoonPage";
+import { EventsPage } from "@/pages/EventsPage";
+import { FAQPage } from "@/pages/FAQPage";
 import { HomePage } from "@/pages/HomePage";
+import { ProductDetailsPage } from "@/pages/ProductDetailsPage";
+import { ProductsPage } from "@/pages/ProductsPage";
+import { ShopPreviewPage } from "@/pages/ShopPreviewPage";
 import { ROUTES } from "./paths";
 
 export const publicRoutes: RouteObject[] = [
   { path: ROUTES.HOME, element: <HomePage /> },
-  {
-    path: ROUTES.PRODUCTS,
-    element: <ComingSoonPage title="Products" phase="Phase 3" />,
-  },
-  {
-    path: ROUTES.PRODUCT_DETAILS,
-    element: <ComingSoonPage title="Product Details" phase="Phase 3" />,
-  },
-  {
-    path: ROUTES.BEST_SELLING,
-    element: <ComingSoonPage title="Best Selling" phase="Phase 3" />,
-  },
-  {
-    path: ROUTES.EVENTS,
-    element: <ComingSoonPage title="Events" phase="Phase 3" />,
-  },
-  {
-    path: ROUTES.FAQ,
-    element: <ComingSoonPage title="FAQ" phase="Phase 3" />,
-  },
-  {
-    path: ROUTES.ABOUT,
-    element: <ComingSoonPage title="About Us" phase="Phase 3" />,
-  },
-  {
-    path: ROUTES.CAREERS,
-    element: <ComingSoonPage title="Careers" phase="Phase 3" />,
-  },
-  {
-    path: ROUTES.SHOP_PREVIEW,
-    element: <ComingSoonPage title="Shop Preview" phase="Phase 3" />,
-  },
+  { path: ROUTES.PRODUCTS, element: <ProductsPage /> },
+  { path: ROUTES.PRODUCT_DETAILS, element: <ProductDetailsPage /> },
+  { path: ROUTES.BEST_SELLING, element: <BestSellingPage /> },
+  { path: ROUTES.EVENTS, element: <EventsPage /> },
+  { path: ROUTES.FAQ, element: <FAQPage /> },
+  { path: ROUTES.ABOUT, element: <AboutPage /> },
+  { path: ROUTES.CAREERS, element: <CareersPage /> },
+  { path: ROUTES.SHOP_PREVIEW, element: <ShopPreviewPage /> },
   {
     path: ROUTES.ORDER_SUCCESS,
     element: <ComingSoonPage title="Order Success" phase="Phase 4" />,

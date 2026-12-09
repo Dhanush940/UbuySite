@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeOff, Loader2, Store } from "lucide-react";
+import { Loader2, Store } from "lucide-react";
 import { toast } from "sonner";
 import { shopLoginSchema, type ShopLoginFormValues } from "@/schemas/auth";
 import { useLoginShopMutation } from "@/store/api/authApi";
@@ -19,11 +19,11 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PasswordInput } from "@/components/ui/password-input";
 
 export function ShopLoginPage() {
   const navigate = useNavigate();
   const { isSeller } = useAppSelector((state) => state.auth);
-  const [showPassword, setShowPassword] = useState(false);
   const [loginShop, { isLoading }] = useLoginShopMutation();
 
   const {
@@ -85,28 +85,12 @@ export function ShopLoginPage() {
 
             <div className="space-y-2">
               <Label htmlFor="shop-password">Password</Label>
-              <div className="relative">
-                <Input
-                  id="shop-password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  placeholder="••••••••"
-                  className="pr-10"
-                  {...register("password")}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
-                </button>
-              </div>
+              <PasswordInput
+                id="shop-password"
+                autoComplete="current-password"
+                placeholder="••••••••"
+                {...register("password")}
+              />
               {errors.password && (
                 <p className="text-xs text-destructive" role="alert">
                   {errors.password.message}

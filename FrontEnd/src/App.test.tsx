@@ -3,10 +3,12 @@ import { describe, expect, it } from "vitest";
 import App from "./App";
 
 describe("App", () => {
-  it("renders the UBuy heading", () => {
+  it("renders the storefront hero heading", () => {
     render(<App />);
     expect(
-      screen.getByRole("heading", { name: /ubuy marketplace/i })
+      screen.getByRole("heading", {
+        name: /best collection for home & everyday living/i,
+      })
     ).toBeInTheDocument();
   });
 });
