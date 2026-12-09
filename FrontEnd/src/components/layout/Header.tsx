@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  ChevronDown,
   ChevronRight,
   Heart,
   Menu,
@@ -10,20 +9,13 @@ import {
   ShoppingCart,
   Store,
   UserCircle,
-  X,
 } from "lucide-react";
 import { useAppSelector } from "@/store";
-import { categoriesData } from "@/data/categories";
-import { Navbar } from "./Navbar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { DesktopCategoryNav } from "./DesktopCategoryNav";
+import { MobileNavDrawer } from "./MobileNavDrawer";
 
 interface HeaderProps {
   onOpenCart?: () => void;
@@ -35,12 +27,19 @@ interface HeaderProps {
 export function Header({
   onOpenCart,
   onOpenWishlist,
-  cartCount = 0,
-  wishlistCount = 0,
+  cartCount,
+  wishlistCount,
 }: HeaderProps) {
   const { isAuthenticated, user, isSeller } = useAppSelector(
     (state) => state.auth
   );
+  const storeCartCount = useAppSelector((state) => state.cart?.items.length ?? 0);
+  const storeWishlistCount = useAppSelector(
+    (state) => state.wishlist?.items.length ?? 0
+  );
+  const resolvedCartCount = cartCount ?? storeCartCount;
+  const resolvedWishlistCount = wishlistCount ?? storeWishlistCount;
+
   const [searchTerm, setSearchTerm] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
@@ -56,9 +55,7 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur-sm">
-      {/* Top Bar */}
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        {/* Mobile Menu Toggle */}
         <Button
           variant="ghost"
           size="icon"
@@ -69,7 +66,6 @@ export function Header({
           <Menu className="h-5 w-5" />
         </Button>
 
-        {/* Brand Logo */}
         <Link
           to="/"
           className="flex items-center gap-2 text-xl font-bold tracking-tight text-foreground"
@@ -80,10 +76,9 @@ export function Header({
           <span>UBuy</span>
         </Link>
 
-        {/* Desktop Search */}
         <form
           onSubmit={handleSearchSubmit}
-          className="hidden flex-1 max-w-xl items-center lg:flex"
+          className="hidden max-w-xl flex-1 items-center lg:flex"
         >
           <div className="relative w-full">
             <Input
@@ -104,7 +99,6 @@ export function Header({
           </div>
         </form>
 
-        {/* Seller CTA + Actions */}
         <div className="flex items-center gap-2">
           <Button
             asChild
@@ -127,9 +121,9 @@ export function Header({
             aria-label="Open wishlist"
           >
             <Heart className="h-5 w-5" />
-            {wishlistCount > 0 && (
+            {resolvedWishlistCount > 0 && (
               <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-500 px-1 text-[10px] font-bold text-white">
-                {wishlistCount}
+                {resolvedWishlistCount}
               </span>
             )}
           </Button>
@@ -142,9 +136,9 @@ export function Header({
             aria-label="Open cart"
           >
             <ShoppingCart className="h-5 w-5" />
-            {cartCount > 0 && (
+            {resolvedCartCount > 0 && (
               <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-500 px-1 text-[10px] font-bold text-white">
-                {cartCount}
+                {resolvedCartCount}
               </span>
             )}
           </Button>
@@ -168,109 +162,17 @@ export function Header({
         </div>
       </div>
 
-      {/* Desktop Secondary Nav */}
-      <div className="hidden bg-primary text-primary-foreground lg:block">
-        <div className="mx-auto flex h-12 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="secondary"
-                size="sm"
-                className="h-9 gap-2 rounded-b-none rounded-t-md font-medium"
-              >
-                <Menu className="h-4 w-4" />
-                All Categories
-                <ChevronDown className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-60">
-              {categoriesData.map((category) => (
-                <DropdownMenuItem
-                  key={category.id}
-                  onClick={() =>
-                    navigate(
-                      `/products?category=${encodeURIComponent(category.title)}`
-                    )
-                  }
-                >
-                  <img
-                    src={category.imageUrl}
-                    alt=""
-                    className="h-5 w-5 rounded object-cover"
-                  />
-                  <span className="truncate">{category.title}</span>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+      <DesktopCategoryNav />
 
-          <Navbar />
-
-          <div className="text-xs text-primary-foreground/80">
-            Free shipping on orders over $100
-          </div>
-        </div>
-      </div>
-
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-black/50"
-            onClick={() => setMobileMenuOpen(false)}
-          />
-          <div className="relative z-10 flex h-full w-72 flex-col gap-6 bg-background p-5 shadow-xl">
-            <div className="flex items-center justify-between">
-              <Link
-                to="/"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-2 text-lg font-bold"
-              >
-                <ShoppingBag className="h-5 w-5 text-primary" />
-                UBuy
-              </Link>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setMobileMenuOpen(false)}
-                aria-label="Close menu"
-              >
-                <X className="h-5 w-5" />
-              </Button>
-            </div>
-
-            <form onSubmit={handleSearchSubmit}>
-              <Input
-                type="search"
-                placeholder="Search products..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </form>
-
-            <Navbar vertical onNavigate={() => setMobileMenuOpen(false)} />
-
-            <div className="mt-auto flex flex-col gap-2 border-t pt-4">
-              <Button asChild variant="outline" size="sm">
-                <Link
-                  to={isSeller ? "/dashboard" : "/shop-create"}
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  <Store className="h-4 w-4" />
-                  {isSeller ? "Seller Dashboard" : "Become Seller"}
-                </Link>
-              </Button>
-              {!isAuthenticated && (
-                <Button asChild size="sm">
-                  <Link to="/login" onClick={() => setMobileMenuOpen(false)}>
-                    Sign In
-                  </Link>
-                </Button>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      <MobileNavDrawer
+        open={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+        onSearchSubmit={handleSearchSubmit}
+        isSeller={isSeller}
+        isAuthenticated={isAuthenticated}
+      />
     </header>
   );
 }
