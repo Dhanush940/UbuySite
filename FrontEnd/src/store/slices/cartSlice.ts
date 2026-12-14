@@ -46,6 +46,21 @@ const cartSlice = createSlice({
       state.items = state.items.filter((i) => i._id !== action.payload);
       saveCartToStorage(state.items);
     },
+    updateCartQuantity(
+      state,
+      action: PayloadAction<{ id: string; qty: number }>
+    ) {
+      const { id, qty } = action.payload;
+      if (qty <= 0) {
+        state.items = state.items.filter((i) => i._id !== id);
+      } else {
+        const item = state.items.find((i) => i._id === id);
+        if (item) {
+          item.qty = item.stock > 0 ? Math.min(qty, item.stock) : qty;
+        }
+      }
+      saveCartToStorage(state.items);
+    },
     clearCart(state) {
       state.items = [];
       saveCartToStorage(state.items);
@@ -53,5 +68,6 @@ const cartSlice = createSlice({
   },
 });
 
-export const { addToCart, removeFromCart, clearCart } = cartSlice.actions;
+export const { addToCart, removeFromCart, updateCartQuantity, clearCart } =
+  cartSlice.actions;
 export default cartSlice.reducer;

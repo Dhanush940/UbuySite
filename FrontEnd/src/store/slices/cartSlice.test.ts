@@ -4,6 +4,7 @@ import cartReducer, {
   addToCart,
   clearCart,
   removeFromCart,
+  updateCartQuantity,
 } from "./cartSlice";
 
 const sampleItem: CartItem = {
@@ -41,6 +42,13 @@ describe("cartSlice", () => {
     expect(state.items).toHaveLength(1);
     expect(state.items[0].qty).toBe(4);
 
+    state = cartReducer(state, updateCartQuantity({ id: "p1", qty: 15 }));
+    expect(state.items[0].qty).toBe(10); // clamped to stock
+
+    state = cartReducer(state, updateCartQuantity({ id: "p1", qty: 0 }));
+    expect(state.items).toHaveLength(0);
+
+    state = cartReducer(state, addToCart(sampleItem));
     state = cartReducer(state, removeFromCart("p1"));
     expect(state.items).toHaveLength(0);
 

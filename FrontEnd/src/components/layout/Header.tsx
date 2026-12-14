@@ -16,6 +16,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DesktopCategoryNav } from "./DesktopCategoryNav";
 import { MobileNavDrawer } from "./MobileNavDrawer";
+import { CartDrawer } from "@/components/cart/CartDrawer";
+import { WishlistDrawer } from "@/components/wishlist/WishlistDrawer";
 
 interface HeaderProps {
   onOpenCart?: () => void;
@@ -42,7 +44,12 @@ export function Header({
 
   const [searchTerm, setSearchTerm] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [wishlistOpen, setWishlistOpen] = useState(false);
   const navigate = useNavigate();
+
+  const handleOpenCart = onOpenCart ?? (() => setCartOpen(true));
+  const handleOpenWishlist = onOpenWishlist ?? (() => setWishlistOpen(true));
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -117,7 +124,7 @@ export function Header({
             variant="ghost"
             size="icon"
             className="relative"
-            onClick={onOpenWishlist}
+            onClick={handleOpenWishlist}
             aria-label="Open wishlist"
           >
             <Heart className="h-5 w-5" />
@@ -132,7 +139,7 @@ export function Header({
             variant="ghost"
             size="icon"
             className="relative"
-            onClick={onOpenCart}
+            onClick={handleOpenCart}
             aria-label="Open cart"
           >
             <ShoppingCart className="h-5 w-5" />
@@ -173,6 +180,16 @@ export function Header({
         isSeller={isSeller}
         isAuthenticated={isAuthenticated}
       />
+
+      {!onOpenCart && (
+        <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+      )}
+      {!onOpenWishlist && (
+        <WishlistDrawer
+          open={wishlistOpen}
+          onClose={() => setWishlistOpen(false)}
+        />
+      )}
     </header>
   );
 }
