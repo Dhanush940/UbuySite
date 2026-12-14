@@ -1,5 +1,8 @@
 import { Outlet, type RouteObject } from "react-router-dom";
 import { ComingSoonPage } from "@/pages/ComingSoonPage";
+import { CheckoutPage } from "@/pages/checkout/CheckoutPage";
+import { OrderSuccessPage } from "@/pages/checkout/OrderSuccessPage";
+import { PaymentPage } from "@/pages/checkout/PaymentPage";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { ROUTES } from "./paths";
 
@@ -13,11 +16,15 @@ export const userRoutes: RouteObject[] = [
     children: [
       {
         path: ROUTES.CHECKOUT,
-        element: <ComingSoonPage title="Checkout" phase="Phase 4" />,
+        element: <CheckoutPage />,
       },
       {
         path: ROUTES.PAYMENT,
-        element: <ComingSoonPage title="Payment" phase="Phase 4" />,
+        element: <PaymentPage />,
+      },
+      {
+        path: ROUTES.ORDER_SUCCESS,
+        element: <OrderSuccessPage />,
       },
       {
         path: ROUTES.PROFILE,
