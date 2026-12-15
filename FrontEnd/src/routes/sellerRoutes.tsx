@@ -1,5 +1,16 @@
 import { Outlet, type RouteObject } from "react-router-dom";
-import { ComingSoonPage } from "@/pages/ComingSoonPage";
+import { ShopAllCouponsPage } from "@/pages/seller/coupons/ShopAllCouponsPage";
+import { ShopAllEventsPage } from "@/pages/seller/events/ShopAllEventsPage";
+import { ShopCreateEventPage } from "@/pages/seller/events/ShopCreateEventPage";
+import { ShopAllOrdersPage } from "@/pages/seller/orders/ShopAllOrdersPage";
+import { ShopAllRefundsPage } from "@/pages/seller/orders/ShopAllRefundsPage";
+import { ShopOrderDetailsPage } from "@/pages/seller/orders/ShopOrderDetailsPage";
+import { ShopAllProductsPage } from "@/pages/seller/products/ShopAllProductsPage";
+import { ShopCreateProductPage } from "@/pages/seller/products/ShopCreateProductPage";
+import { ShopDashboardPage } from "@/pages/seller/dashboard/ShopDashboardPage";
+import { ShopHomePage } from "@/pages/seller/dashboard/ShopHomePage";
+import { ShopSettingsPage } from "@/pages/seller/settings/ShopSettingsPage";
+import { ShopWithdrawMoneyPage } from "@/pages/seller/withdraw/ShopWithdrawMoneyPage";
 import { SellerProtectedRoute } from "./SellerProtectedRoute";
 import { ROUTES } from "./paths";
 
@@ -13,51 +24,51 @@ export const sellerRoutes: RouteObject[] = [
     children: [
       {
         path: ROUTES.SHOP_HOME,
-        element: <ComingSoonPage title="Shop Home" phase="Phase 6" />,
+        element: <ShopHomePage />,
       },
       {
         path: ROUTES.SHOP_SETTINGS,
-        element: <ComingSoonPage title="Shop Settings" phase="Phase 6" />,
+        element: <ShopSettingsPage />,
       },
       {
         path: ROUTES.DASHBOARD,
-        element: <ComingSoonPage title="Seller Dashboard" phase="Phase 6" />,
+        element: <ShopDashboardPage />,
       },
       {
         path: ROUTES.DASHBOARD_CREATE_PRODUCT,
-        element: <ComingSoonPage title="Create Product" phase="Phase 6" />,
+        element: <ShopCreateProductPage />,
       },
       {
         path: ROUTES.DASHBOARD_PRODUCTS,
-        element: <ComingSoonPage title="All Products" phase="Phase 6" />,
+        element: <ShopAllProductsPage />,
       },
       {
         path: ROUTES.DASHBOARD_CREATE_EVENT,
-        element: <ComingSoonPage title="Create Event" phase="Phase 6" />,
+        element: <ShopCreateEventPage />,
       },
       {
         path: ROUTES.DASHBOARD_EVENTS,
-        element: <ComingSoonPage title="All Events" phase="Phase 6" />,
+        element: <ShopAllEventsPage />,
       },
       {
         path: ROUTES.DASHBOARD_ORDERS,
-        element: <ComingSoonPage title="All Orders" phase="Phase 6" />,
+        element: <ShopAllOrdersPage />,
       },
       {
         path: ROUTES.DASHBOARD_REFUNDS,
-        element: <ComingSoonPage title="Refund Requests" phase="Phase 6" />,
+        element: <ShopAllRefundsPage />,
       },
       {
         path: ROUTES.DASHBOARD_ORDER_DETAILS,
-        element: <ComingSoonPage title="Shop Order Details" phase="Phase 6" />,
+        element: <ShopOrderDetailsPage />,
       },
       {
         path: ROUTES.DASHBOARD_COUPONS,
-        element: <ComingSoonPage title="Coupons" phase="Phase 6" />,
+        element: <ShopAllCouponsPage />,
       },
       {
         path: ROUTES.DASHBOARD_WITHDRAW,
-        element: <ComingSoonPage title="Withdraw Money" phase="Phase 6" />,
+        element: <ShopWithdrawMoneyPage />,
       },
     ],
   },
