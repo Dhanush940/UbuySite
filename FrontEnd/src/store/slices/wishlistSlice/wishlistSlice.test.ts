@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Product } from "@/types";
 import wishlistReducer, {
   addToWishlist,
@@ -40,5 +40,20 @@ describe("wishlistSlice", () => {
 
     state = wishlistReducer(state, removeFromWishlist("w1"));
     expect(state.items).toHaveLength(0);
+  });
+
+  it("handles localStorage parse and quota errors gracefully", async () => {
+    localStorage.setItem("ubuy_wishlist_items", "{invalid-json");
+    vi.resetModules();
+    const { default: freshReducer, removeFromWishlist: freshRemove } = await import(
+      "./wishlistSlice"
+    );
+    expect(freshReducer(undefined, freshRemove("w1")).items).toEqual([]);
+
+    const setSpy = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("quota");
+    });
+    expect(() => freshReducer(undefined, freshRemove("w1"))).not.toThrow();
+    setSpy.mockRestore();
   });
 });
