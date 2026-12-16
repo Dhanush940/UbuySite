@@ -1,4 +1,4 @@
-import { baseApi } from "./baseApi";
+import { baseApi } from "../baseApi";
 import type { CartItem, CouponCode, Order, ShippingAddress, User } from "@/types";
 
 export interface CouponLookupResponse {

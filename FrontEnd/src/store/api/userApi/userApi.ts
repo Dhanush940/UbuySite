@@ -1,4 +1,4 @@
-import { baseApi } from "./baseApi";
+import { baseApi } from "../baseApi";
 import type { User } from "@/types";
 
 export interface UpdateUserInfoRequest {

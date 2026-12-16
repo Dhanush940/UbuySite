@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { CartItem } from "@/types";
 import cartReducer, {
   addToCart,
@@ -55,5 +55,30 @@ describe("cartSlice", () => {
     state = cartReducer(state, addToCart(sampleItem));
     state = cartReducer(state, clearCart());
     expect(state.items).toHaveLength(0);
+  });
+
+  it("removes item when updateCartQuantity receives qty <= 0 and handles stock <= 0 or missing item", () => {
+    let state = cartReducer(undefined, addToCart({ ...sampleItem, stock: 0 }));
+    state = cartReducer(state, updateCartQuantity({ id: "p1", qty: 5 }));
+    expect(state.items[0].qty).toBe(5);
+
+    state = cartReducer(state, updateCartQuantity({ id: "missing", qty: 2 }));
+    expect(state.items).toHaveLength(1);
+
+    state = cartReducer(state, updateCartQuantity({ id: "p1", qty: 0 }));
+    expect(state.items).toHaveLength(0);
+  });
+
+  it("handles localStorage parse and quota errors gracefully", async () => {
+    localStorage.setItem("ubuy_cart_items", "{invalid-json");
+    vi.resetModules();
+    const { default: freshReducer, clearCart: freshClear } = await import("./cartSlice");
+    expect(freshReducer(undefined, freshClear()).items).toEqual([]);
+
+    const setSpy = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("quota");
+    });
+    expect(() => freshReducer(undefined, freshClear())).not.toThrow();
+    setSpy.mockRestore();
   });
 });

@@ -1,4 +1,4 @@
-import { baseApi } from "./baseApi";
+import { baseApi } from "../baseApi";
 import type { EventItem, Product, Shop } from "@/types";
 
 interface ProductsResponse {
