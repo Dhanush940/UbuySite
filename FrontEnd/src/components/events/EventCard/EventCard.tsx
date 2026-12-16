@@ -8,7 +8,7 @@ import { formatCurrency } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { CountDown } from "./CountDown";
+import { CountDown } from "../CountDown";
 
 interface EventCardProps {
   event: EventItem;

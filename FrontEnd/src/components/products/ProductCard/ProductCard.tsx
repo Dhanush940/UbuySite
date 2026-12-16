@@ -10,8 +10,8 @@ import { formatCurrency } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Ratings } from "./Ratings";
-import { ProductDetailsCard } from "./ProductDetailsCard";
+import { Ratings } from "../Ratings";
+import { ProductDetailsCard } from "../ProductDetailsCard";
 
 interface ProductCardProps {
   product: Product;
