@@ -2,7 +2,7 @@ import type { Review, Shop } from "@/types";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Ratings } from "./Ratings";
+import { Ratings } from "../Ratings";
 
 interface ProductInfoTabsProps {
   description: string;
