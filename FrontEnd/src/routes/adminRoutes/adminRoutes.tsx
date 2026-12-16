@@ -1,7 +1,7 @@
 import { Outlet, type RouteObject } from "react-router-dom";
 import { ComingSoonPage } from "@/pages/ComingSoonPage";
-import { AdminProtectedRoute } from "./AdminProtectedRoute";
-import { ROUTES } from "./paths";
+import { AdminProtectedRoute } from "../AdminProtectedRoute";
+import { ROUTES } from "../paths";
 
 export const adminRoutes: RouteObject[] = [
   {

@@ -5,8 +5,8 @@ import { PaymentPage } from "@/pages/checkout/PaymentPage";
 import { OrderDetailsPage } from "@/pages/profile/OrderDetailsPage";
 import { ProfilePage } from "@/pages/profile/ProfilePage";
 import { TrackOrderPage } from "@/pages/profile/TrackOrderPage";
-import { ProtectedRoute } from "./ProtectedRoute";
-import { ROUTES } from "./paths";
+import { ProtectedRoute } from "../ProtectedRoute";
+import { ROUTES } from "../paths";
 
 export const userRoutes: RouteObject[] = [
   {

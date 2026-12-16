@@ -9,7 +9,7 @@ import { HomePage } from "@/pages/HomePage";
 import { ProductDetailsPage } from "@/pages/ProductDetailsPage";
 import { ProductsPage } from "@/pages/ProductsPage";
 import { ShopPreviewPage } from "@/pages/ShopPreviewPage";
-import { ROUTES } from "./paths";
+import { ROUTES } from "../paths";
 
 export const publicRoutes: RouteObject[] = [
   { path: ROUTES.HOME, element: <HomePage /> },

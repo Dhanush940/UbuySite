@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { ChevronDown, Menu } from "lucide-react";
 import { categoriesData } from "@/data/categories";
-import { Navbar } from "./Navbar";
+import { Navbar } from "../Navbar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
