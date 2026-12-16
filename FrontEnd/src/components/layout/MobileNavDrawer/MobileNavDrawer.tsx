@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { ShoppingBag, Store, X } from "lucide-react";
-import { Navbar } from "./Navbar";
+import { Navbar } from "../Navbar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 

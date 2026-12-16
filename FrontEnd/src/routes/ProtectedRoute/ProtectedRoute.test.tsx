@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import authReducer, { type AuthState } from "@/store/slices/authSlice";
 import { baseApi } from "@/store/api/baseApi";
 import { ProtectedRoute } from "./ProtectedRoute";
-import { AdminProtectedRoute } from "./AdminProtectedRoute";
+import { AdminProtectedRoute } from "../AdminProtectedRoute";
 
 function renderWithAuth(
   ui: React.ReactNode,
@@ -44,6 +44,16 @@ function renderWithAuth(
 }
 
 describe("Route guards", () => {
+  it("renders loader while userLoading is true", () => {
+    renderWithAuth(
+      <ProtectedRoute>
+        <div>Protected Content</div>
+      </ProtectedRoute>,
+      { userLoading: true }
+    );
+    expect(screen.getByRole("status", { name: "Loading" })).toBeInTheDocument();
+  });
+
   it("redirects unauthenticated users to /login", () => {
     renderWithAuth(
       <ProtectedRoute>

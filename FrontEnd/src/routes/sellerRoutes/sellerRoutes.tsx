@@ -11,8 +11,8 @@ import { ShopDashboardPage } from "@/pages/seller/dashboard/ShopDashboardPage";
 import { ShopHomePage } from "@/pages/seller/dashboard/ShopHomePage";
 import { ShopSettingsPage } from "@/pages/seller/settings/ShopSettingsPage";
 import { ShopWithdrawMoneyPage } from "@/pages/seller/withdraw/ShopWithdrawMoneyPage";
-import { SellerProtectedRoute } from "./SellerProtectedRoute";
-import { ROUTES } from "./paths";
+import { SellerProtectedRoute } from "../SellerProtectedRoute";
+import { ROUTES } from "../paths";
 
 export const sellerRoutes: RouteObject[] = [
   {

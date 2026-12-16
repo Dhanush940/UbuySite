@@ -14,8 +14,8 @@ import { useAppSelector } from "@/store";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { DesktopCategoryNav } from "./DesktopCategoryNav";
-import { MobileNavDrawer } from "./MobileNavDrawer";
+import { DesktopCategoryNav } from "../DesktopCategoryNav";
+import { MobileNavDrawer } from "../MobileNavDrawer";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { WishlistDrawer } from "@/components/wishlist/WishlistDrawer";
 

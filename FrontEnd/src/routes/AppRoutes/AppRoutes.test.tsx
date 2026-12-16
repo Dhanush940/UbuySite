@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import authReducer from "@/store/slices/authSlice";
 import { baseApi } from "@/store/api/baseApi";
 import { AppRoutes } from "./AppRoutes";
-import { ROUTES } from "./paths";
+import { ROUTES } from "../paths";
 
 function renderRoute(initialEntry: string) {
   const store = configureStore({
