@@ -91,4 +91,15 @@ describe("CheckoutPage", () => {
     expect(screen.getByText("$12.00")).toBeInTheDocument();
     expect(screen.getByText("$132.00")).toBeInTheDocument();
   });
+
+  it("shows empty cart message when cart is empty and handles coupon input", async () => {
+    const user = userEvent.setup();
+    renderCheckout([]);
+    expect(screen.getByText(/cart is empty/i)).toBeInTheDocument();
+
+    renderCheckout();
+    const couponInput = screen.getByPlaceholderText(/coupon code/i);
+    await user.type(couponInput, "SAVE10");
+    await user.click(screen.getByRole("button", { name: /Apply/i }));
+  });
 });
