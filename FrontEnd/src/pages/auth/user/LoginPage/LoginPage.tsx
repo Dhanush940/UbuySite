@@ -5,8 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { loginSchema, type LoginFormValues } from "@/schemas/auth";
-import { useLoginUserMutation } from "@/store/api/authApi";
-import { useAppSelector } from "@/store";
+import { useGetUserQuery, useLoginUserMutation } from "@/store/api/authApi";
 import { getApiErrorMessage } from "@/lib/error";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,7 +22,8 @@ import { PasswordInput } from "@/components/ui/password-input";
 
 export function LoginPage() {
   const navigate = useNavigate();
-  const { isAuthenticated } = useAppSelector((state) => state.auth);
+  const { data: user, isError: isUserError } = useGetUserQuery();
+  const isAuthenticated = !isUserError && Boolean(user);
   const [loginUser, { isLoading }] = useLoginUserMutation();
 
   const {

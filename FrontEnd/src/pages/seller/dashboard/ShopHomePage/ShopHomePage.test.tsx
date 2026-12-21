@@ -3,11 +3,23 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
-import authReducer from "@/store/slices/authSlice";
 import cartReducer from "@/store/slices/cartSlice";
 import wishlistReducer from "@/store/slices/wishlistSlice";
 import { baseApi } from "@/store/api/baseApi";
 import { ShopHomePage } from "./ShopHomePage";
+
+vi.mock("@/store/api/authApi", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/store/api/authApi")>();
+  return {
+    ...actual,
+    useGetSellerQuery: () => ({
+      data: null,
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+    }),
+  };
+});
 
 vi.mock("@/store/api/catalogApi", () => ({
   useGetShopInfoQuery: () => ({
@@ -42,10 +54,10 @@ describe("ShopHomePage", () => {
     const store = configureStore({
       reducer: {
         [baseApi.reducerPath]: baseApi.reducer,
-        auth: authReducer,
         cart: cartReducer,
         wishlist: wishlistReducer,
       },
+      middleware: (getDefault) => getDefault().concat(baseApi.middleware),
     });
     render(
       <Provider store={store}>

@@ -1,6 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, CheckCircle2, Circle, Package } from "lucide-react";
-import { useAppSelector } from "@/store";
+import { useGetUserQuery } from "@/store/api/authApi";
 import { useGetUserOrdersQuery } from "@/store/api/ordersApi";
 import { ROUTES } from "@/routes/paths";
 import { cn } from "@/lib/utils";
@@ -21,7 +21,7 @@ const REFUND_STEPS = ["Processing refund", "Refund Success"] as const;
 
 export function TrackOrderPage() {
   const { id } = useParams<{ id: string }>();
-  const { user } = useAppSelector((state) => state.auth);
+  const { data: user } = useGetUserQuery();
   const { data: orders = [], isLoading } = useGetUserOrdersQuery(
     user?._id ?? "",
     { skip: !user?._id }

@@ -8,5 +8,6 @@ export const baseApi = createApi({
     credentials: "include",
   }),
   tagTypes: ["User", "Seller", "Products", "Events", "Orders", "Coupons"],
+  refetchOnFocus: true,
   endpoints: () => ({}),
 });

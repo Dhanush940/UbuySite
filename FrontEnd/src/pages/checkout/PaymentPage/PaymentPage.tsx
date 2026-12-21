@@ -13,6 +13,7 @@ import { PayPalButtons, PayPalScriptProvider } from "@paypal/react-paypal-js";
 import { Banknote, CreditCard, ShieldCheck, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { useAppDispatch, useAppSelector } from "@/store";
+import { useGetUserQuery } from "@/store/api/authApi";
 import {
   useCreateOrderMutation,
   useGetStripeApiKeyQuery,
@@ -58,7 +59,7 @@ function StripeCardForm({
 }) {
   const stripe = useStripe();
   const elements = useElements();
-  const { user } = useAppSelector((state) => state.auth);
+  const { data: user } = useGetUserQuery();
   const [cardholderName, setCardholderName] = useState(user?.name ?? "");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -166,13 +167,15 @@ function StripeCardForm({
 export function PaymentPage() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { user } = useAppSelector((state) => state.auth);
+  const { data: user } = useGetUserQuery();
   const [orderDraft, setOrderDraft] = useState<LatestOrderDraft | null>(() =>
     loadLatestOrderDraft()
   );
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethod>("card");
 
-  const { data: stripeKeyData } = useGetStripeApiKeyQuery();
+  const { data: stripeKeyData } = useGetStripeApiKeyQuery(undefined, {
+    refetchOnFocus: false,
+  });
   const [createOrder, { isLoading: isCreatingOrder }] = useCreateOrderMutation();
 
   const stripePromise = useMemo(

@@ -6,6 +6,7 @@ import { Country, State } from "country-state-city";
 import { MapPin, ShoppingBag, Tag } from "lucide-react";
 import { toast } from "sonner";
 import { useAppSelector } from "@/store";
+import { useGetUserQuery } from "@/store/api/authApi";
 import { useLazyGetCouponValueQuery } from "@/store/api/checkoutApi";
 import {
   shippingAddressSchema,
@@ -37,7 +38,7 @@ import { Separator } from "@/components/ui/separator";
 
 export function CheckoutPage() {
   const navigate = useNavigate();
-  const { user } = useAppSelector((state) => state.auth);
+  const { data: user } = useGetUserQuery();
   const cart = useAppSelector((state) => state.cart?.items ?? []);
 
   const [showSavedAddresses, setShowSavedAddresses] = useState(false);

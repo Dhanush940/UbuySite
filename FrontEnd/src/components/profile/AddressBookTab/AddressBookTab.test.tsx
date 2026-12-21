@@ -4,12 +4,20 @@ import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import { toast } from "sonner";
-import authReducer from "@/store/slices/authSlice";
 import { baseApi } from "@/store/api/baseApi";
 import { AddressBookTab } from "./AddressBookTab";
 
 const mockUpdateAddresses = vi.fn();
 const mockDeleteAddress = vi.fn();
+const mockUseGetUserQuery = vi.fn();
+
+vi.mock("@/store/api/authApi", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/store/api/authApi")>();
+  return {
+    ...actual,
+    useGetUserQuery: () => mockUseGetUserQuery(),
+  };
+});
 
 vi.mock("@/store/api/userApi", () => ({
   useUpdateUserAddressesMutation: () => [mockUpdateAddresses, { isLoading: false }],
@@ -24,23 +32,21 @@ vi.mock("sonner", () => ({
 }));
 
 function renderAddressBook(addresses: unknown[] = []) {
-  const store = configureStore({
-    reducer: { [baseApi.reducerPath]: baseApi.reducer, auth: authReducer },
-    preloadedState: {
-      auth: {
-        user: {
-          _id: "u1",
-          name: "Alice",
-          email: "alice@example.com",
-          addresses,
-        } as never,
-        isAuthenticated: true,
-        userLoading: false,
-        seller: null,
-        isSeller: false,
-        sellerLoading: false,
-      },
+  mockUseGetUserQuery.mockReturnValue({
+    data: {
+      _id: "u1",
+      name: "Alice",
+      email: "alice@example.com",
+      addresses,
     },
+    isLoading: false,
+    isFetching: false,
+    isError: false,
+  });
+
+  const store = configureStore({
+    reducer: { [baseApi.reducerPath]: baseApi.reducer },
+    middleware: (getDefault) => getDefault().concat(baseApi.middleware),
   });
   return render(
     <Provider store={store}>

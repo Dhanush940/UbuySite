@@ -1,16 +1,16 @@
 import type { ReactNode } from "react";
 import { Navigate } from "react-router-dom";
-import { useAppSelector } from "@/store";
+import { useGetSellerQuery } from "@/store/api/authApi";
 import { Loader } from "@/components/layout/Loader";
 
 export function SellerProtectedRoute({ children }: { children: ReactNode }) {
-  const { sellerLoading, isSeller } = useAppSelector((state) => state.auth);
+  const { data: seller, isLoading, isError } = useGetSellerQuery();
 
-  if (sellerLoading) {
+  if (isLoading) {
     return <Loader />;
   }
 
-  if (!isSeller) {
+  if (isError || !seller) {
     return <Navigate to="/shop-login" replace />;
   }
 

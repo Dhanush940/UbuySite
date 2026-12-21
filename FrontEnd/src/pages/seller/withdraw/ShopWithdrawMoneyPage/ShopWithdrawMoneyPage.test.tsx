@@ -5,13 +5,21 @@ import { MemoryRouter } from "react-router-dom";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import { toast } from "sonner";
-import authReducer from "@/store/slices/authSlice";
 import { baseApi } from "@/store/api/baseApi";
 import { ShopWithdrawMoneyPage } from "./ShopWithdrawMoneyPage";
 
 const mockUpdatePaymentMethods = vi.fn();
 const mockDeleteWithdrawMethod = vi.fn();
 const mockCreateWithdrawRequest = vi.fn();
+const mockUseGetSellerQuery = vi.fn();
+
+vi.mock("@/store/api/authApi", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/store/api/authApi")>();
+  return {
+    ...actual,
+    useGetSellerQuery: () => mockUseGetSellerQuery(),
+  };
+});
 
 vi.mock("@/store/api/sellerApi", () => ({
   useUpdatePaymentMethodsMutation: () => [mockUpdatePaymentMethods, { isLoading: false }],
@@ -27,23 +35,21 @@ vi.mock("sonner", () => ({
 }));
 
 function renderPage(withdrawMethod?: Record<string, string>) {
-  const store = configureStore({
-    reducer: { [baseApi.reducerPath]: baseApi.reducer, auth: authReducer },
-    preloadedState: {
-      auth: {
-        user: null,
-        isAuthenticated: false,
-        userLoading: false,
-        seller: {
-          _id: "s1",
-          name: "Tech Shop",
-          availableBalance: 200,
-          withdrawMethod,
-        } as never,
-        isSeller: true,
-        sellerLoading: false,
-      },
+  mockUseGetSellerQuery.mockReturnValue({
+    data: {
+      _id: "s1",
+      name: "Tech Shop",
+      availableBalance: 200,
+      withdrawMethod,
     },
+    isLoading: false,
+    isFetching: false,
+    isError: false,
+  });
+
+  const store = configureStore({
+    reducer: { [baseApi.reducerPath]: baseApi.reducer },
+    middleware: (getDefault) => getDefault().concat(baseApi.middleware),
   });
   return render(
     <Provider store={store}>

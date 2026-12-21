@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { useAppSelector } from "@/store";
+import { useGetSellerQuery } from "@/store/api/authApi";
 import { useGetSellerOrdersQuery } from "@/store/api/sellerApi";
 import { SellerDashboardLayout } from "@/components/seller/SellerDashboardLayout";
 import { Badge } from "@/components/ui/badge";
@@ -16,15 +16,15 @@ import {
 } from "@/components/ui/table";
 
 export function ShopAllRefundsPage() {
-  const { seller } = useAppSelector((state) => state.auth);
+  const { data: seller } = useGetSellerQuery();
   const { data: orders = [], isLoading } = useGetSellerOrdersQuery(
     seller?._id ?? "",
-    { skip: !seller?._id }
+    { skip: !seller?._id },
   );
 
   const refundOrders = orders.filter(
     (order) =>
-      order.status === "Processing refund" || order.status === "Refund Success"
+      order.status === "Processing refund" || order.status === "Refund Success",
   );
 
   return (

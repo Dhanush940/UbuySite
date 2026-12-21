@@ -2,17 +2,34 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
-import { describe, expect, it } from "vitest";
-import authReducer from "@/store/slices/authSlice";
+import { describe, expect, it, vi } from "vitest";
 import { baseApi } from "@/store/api/baseApi";
 import { AppRoutes } from "./AppRoutes";
 import { ROUTES } from "../paths";
+
+vi.mock("@/store/api/authApi", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/store/api/authApi")>();
+  return {
+    ...actual,
+    useGetUserQuery: () => ({
+      data: null,
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+    }),
+    useGetSellerQuery: () => ({
+      data: null,
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+    }),
+  };
+});
 
 function renderRoute(initialEntry: string) {
   const store = configureStore({
     reducer: {
       [baseApi.reducerPath]: baseApi.reducer,
-      auth: authReducer,
     },
     middleware: (getDefault) => getDefault().concat(baseApi.middleware),
   });

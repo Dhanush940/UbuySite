@@ -1,7 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, MapPin, Package, RotateCcw, Truck } from "lucide-react";
 import { toast } from "sonner";
-import { useAppSelector } from "@/store";
+import { useGetUserQuery } from "@/store/api/authApi";
 import {
   useGetUserOrdersQuery,
   useRequestOrderRefundMutation,
@@ -15,7 +15,7 @@ import { Separator } from "@/components/ui/separator";
 
 export function OrderDetailsPage() {
   const { id } = useParams<{ id: string }>();
-  const { user } = useAppSelector((state) => state.auth);
+  const { data: user } = useGetUserQuery();
   const { data: orders = [], isLoading } = useGetUserOrdersQuery(
     user?._id ?? "",
     { skip: !user?._id }

@@ -3,8 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Camera } from "lucide-react";
 import { toast } from "sonner";
-import { useAppDispatch, useAppSelector } from "@/store";
-import { setSeller } from "@/store/slices/authSlice";
+import { useGetSellerQuery } from "@/store/api/authApi";
 import {
   useUpdateSellerInfoMutation,
   useUpdateShopAvatarMutation,
@@ -23,8 +22,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 export function ShopSettingsPage() {
-  const dispatch = useAppDispatch();
-  const { seller } = useAppSelector((state) => state.auth);
+  const { data: seller } = useGetSellerQuery();
   const [updateSellerInfo, { isLoading: isUpdating }] =
     useUpdateSellerInfoMutation();
   const [updateShopAvatar, { isLoading: isUpdatingAvatar }] =
@@ -66,8 +64,7 @@ export function ShopSettingsPage() {
     reader.onload = async () => {
       if (typeof reader.result !== "string") return;
       try {
-        const res = await updateShopAvatar({ avatar: reader.result }).unwrap();
-        dispatch(setSeller(res.seller));
+        await updateShopAvatar({ avatar: reader.result }).unwrap();
         toast.success("Shop avatar updated!");
       } catch (err) {
         toast.error(getApiErrorMessage(err, "Failed to update shop avatar."));
@@ -78,8 +75,7 @@ export function ShopSettingsPage() {
 
   const onSubmit = async (values: ShopSettingsFormValues) => {
     try {
-      const res = await updateSellerInfo(values).unwrap();
-      dispatch(setSeller(res.shop));
+      await updateSellerInfo(values).unwrap();
       toast.success("Shop settings updated!");
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Failed to update shop settings."));

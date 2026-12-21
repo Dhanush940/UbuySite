@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Eye, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { useAppSelector } from "@/store";
+import { useGetSellerQuery } from "@/store/api/authApi";
 import { useGetShopProductsQuery } from "@/store/api/catalogApi";
 import { useDeleteShopProductMutation } from "@/store/api/sellerApi";
 import { getApiErrorMessage } from "@/lib/error";
@@ -19,10 +19,10 @@ import {
 } from "@/components/ui/table";
 
 export function ShopAllProductsPage() {
-  const { seller } = useAppSelector((state) => state.auth);
+  const { data: seller } = useGetSellerQuery();
   const { data: products = [], isLoading } = useGetShopProductsQuery(
     seller?._id ?? "",
-    { skip: !seller?._id }
+    { skip: !seller?._id },
   );
   const [deleteProduct] = useDeleteShopProductMutation();
 
@@ -72,7 +72,9 @@ export function ShopAllProductsPage() {
               <TableBody>
                 {products.map((product) => (
                   <TableRow key={product._id}>
-                    <TableCell className="font-medium">{product.name}</TableCell>
+                    <TableCell className="font-medium">
+                      {product.name}
+                    </TableCell>
                     <TableCell>${product.discountPrice.toFixed(2)}</TableCell>
                     <TableCell>{product.stock}</TableCell>
                     <TableCell>{product.sold_out}</TableCell>
@@ -90,7 +92,9 @@ export function ShopAllProductsPage() {
                           variant="ghost"
                           size="icon"
                           className="text-muted-foreground hover:text-destructive"
-                          onClick={() => handleDelete(product._id, product.name)}
+                          onClick={() =>
+                            handleDelete(product._id, product.name)
+                          }
                           aria-label={`Delete ${product.name}`}
                         >
                           <Trash2 className="h-4 w-4" />

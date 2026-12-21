@@ -5,14 +5,15 @@ import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import { describe, expect, it, vi } from "vitest";
 import { toast } from "sonner";
-import authReducer from "@/store/slices/authSlice";
 import { baseApi } from "@/store/api/baseApi";
 import { ShopCreatePage } from "./ShopCreatePage";
 
 const mockRegisterShop = vi.fn();
+const mockUseGetSellerQuery = vi.fn();
 
 vi.mock("@/store/api/authApi", () => ({
   useRegisterShopMutation: () => [mockRegisterShop, { isLoading: false }],
+  useGetSellerQuery: () => mockUseGetSellerQuery(),
 }));
 
 vi.mock("sonner", () => ({
@@ -23,10 +24,16 @@ vi.mock("sonner", () => ({
 }));
 
 function renderShopCreatePage() {
+  mockUseGetSellerQuery.mockReturnValue({
+    data: null,
+    isLoading: false,
+    isFetching: false,
+    isError: false,
+  });
+
   const store = configureStore({
     reducer: {
       [baseApi.reducerPath]: baseApi.reducer,
-      auth: authReducer,
     },
     middleware: (getDefault) => getDefault().concat(baseApi.middleware),
   });
@@ -85,18 +92,15 @@ describe("ShopCreatePage", () => {
   });
 
   it("redirects to /dashboard when already a seller", () => {
+    mockUseGetSellerQuery.mockReturnValue({
+      data: { _id: "s1" },
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+    });
     const store = configureStore({
-      reducer: { [baseApi.reducerPath]: baseApi.reducer, auth: authReducer },
-      preloadedState: {
-        auth: {
-          user: null,
-          isAuthenticated: false,
-          userLoading: false,
-          seller: { _id: "s1" } as never,
-          isSeller: true,
-          sellerLoading: false,
-        },
-      },
+      reducer: { [baseApi.reducerPath]: baseApi.reducer },
+      middleware: (getDefault) => getDefault().concat(baseApi.middleware),
     });
     render(
       <Provider store={store}>

@@ -5,13 +5,25 @@ import { MemoryRouter } from "react-router-dom";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import { toast } from "sonner";
-import authReducer from "@/store/slices/authSlice";
 import { baseApi } from "@/store/api/baseApi";
 import { ShopAllCouponsPage } from "./ShopAllCouponsPage";
 
 const mockUseGetShopCouponsQuery = vi.fn();
 const mockCreateCoupon = vi.fn();
 const mockDeleteCoupon = vi.fn();
+
+vi.mock("@/store/api/authApi", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/store/api/authApi")>();
+  return {
+    ...actual,
+    useGetSellerQuery: () => ({
+      data: { _id: "s1" },
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+    }),
+  };
+});
 
 vi.mock("@/store/api/sellerApi", () => ({
   useGetShopCouponsQuery: (...args: unknown[]) => mockUseGetShopCouponsQuery(...args),
@@ -28,17 +40,8 @@ vi.mock("sonner", () => ({
 
 function renderPage() {
   const store = configureStore({
-    reducer: { [baseApi.reducerPath]: baseApi.reducer, auth: authReducer },
-    preloadedState: {
-      auth: {
-        user: null,
-        isAuthenticated: false,
-        userLoading: false,
-        seller: { _id: "s1" } as never,
-        isSeller: true,
-        sellerLoading: false,
-      },
-    },
+    reducer: { [baseApi.reducerPath]: baseApi.reducer },
+    middleware: (getDefault) => getDefault().concat(baseApi.middleware),
   });
   return render(
     <Provider store={store}>

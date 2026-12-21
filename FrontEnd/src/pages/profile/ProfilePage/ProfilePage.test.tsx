@@ -5,7 +5,6 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import { toast } from "sonner";
-import authReducer from "@/store/slices/authSlice";
 import { baseApi } from "@/store/api/baseApi";
 import { ProfilePage } from "./ProfilePage";
 
@@ -13,6 +12,12 @@ const mockLogoutUser = vi.fn();
 
 vi.mock("@/store/api/authApi", () => ({
   useLogoutUserMutation: () => [mockLogoutUser, { isLoading: false }],
+  useGetUserQuery: () => ({
+    data: { _id: "u1", name: "Alice", email: "a@b.com", role: "Admin" },
+    isLoading: false,
+    isFetching: false,
+    isError: false,
+  }),
 }));
 
 vi.mock("@/store/api/ordersApi", () => ({
@@ -28,17 +33,8 @@ vi.mock("sonner", () => ({
 
 function renderProfile() {
   const store = configureStore({
-    reducer: { [baseApi.reducerPath]: baseApi.reducer, auth: authReducer },
-    preloadedState: {
-      auth: {
-        user: { _id: "u1", name: "Alice", email: "a@b.com", role: "Admin" } as never,
-        isAuthenticated: true,
-        userLoading: false,
-        seller: null,
-        isSeller: false,
-        sellerLoading: false,
-      },
-    },
+    reducer: { [baseApi.reducerPath]: baseApi.reducer },
+    middleware: (getDefault) => getDefault().concat(baseApi.middleware),
   });
   return render(
     <Provider store={store}>

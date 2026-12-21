@@ -5,8 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, Upload, UserCircle } from "lucide-react";
 import { toast } from "sonner";
 import { signupSchema, type SignupFormValues } from "@/schemas/auth";
-import { useRegisterUserMutation } from "@/store/api/authApi";
-import { useAppSelector } from "@/store";
+import { useGetUserQuery, useRegisterUserMutation } from "@/store/api/authApi";
 import { getApiErrorMessage } from "@/lib/error";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -24,7 +23,8 @@ import { PasswordInput } from "@/components/ui/password-input";
 
 export function SignupPage() {
   const navigate = useNavigate();
-  const { isAuthenticated } = useAppSelector((state) => state.auth);
+  const { data: user, isError: isUserError } = useGetUserQuery();
+  const isAuthenticated = !isUserError && Boolean(user);
   const [avatar, setAvatar] = useState<string>("");
   const [registerUser, { isLoading }] = useRegisterUserMutation();
 

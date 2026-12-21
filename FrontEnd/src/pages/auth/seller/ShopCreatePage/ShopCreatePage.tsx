@@ -5,8 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, Store, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { shopCreateSchema, type ShopCreateFormValues } from "@/schemas/auth";
-import { useRegisterShopMutation } from "@/store/api/authApi";
-import { useAppSelector } from "@/store";
+import { useGetSellerQuery, useRegisterShopMutation } from "@/store/api/authApi";
 import { getApiErrorMessage } from "@/lib/error";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -24,7 +23,8 @@ import { PasswordInput } from "@/components/ui/password-input";
 
 export function ShopCreatePage() {
   const navigate = useNavigate();
-  const { isSeller } = useAppSelector((state) => state.auth);
+  const { data: seller, isError: isSellerError } = useGetSellerQuery();
+  const isSeller = !isSellerError && Boolean(seller);
   const [avatar, setAvatar] = useState<string>("");
   const [registerShop, { isLoading }] = useRegisterShopMutation();
 
