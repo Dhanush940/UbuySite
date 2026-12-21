@@ -5,12 +5,31 @@ import { MemoryRouter } from "react-router-dom";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import { toast } from "sonner";
-import authReducer from "@/store/slices/authSlice";
 import { baseApi } from "@/store/api/baseApi";
 import { ShopSettingsPage } from "./ShopSettingsPage";
 
 const mockUpdateSellerInfo = vi.fn();
 const mockUpdateShopAvatar = vi.fn();
+
+vi.mock("@/store/api/authApi", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/store/api/authApi")>();
+  return {
+    ...actual,
+    useGetSellerQuery: () => ({
+      data: {
+        _id: "s1",
+        name: "Tech Shop",
+        description: "Best shop",
+        address: "123 Market St",
+        phoneNumber: "1234567890",
+        zipCode: "10001",
+      },
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+    }),
+  };
+});
 
 vi.mock("@/store/api/sellerApi", () => ({
   useUpdateSellerInfoMutation: () => [mockUpdateSellerInfo, { isLoading: false }],
@@ -35,24 +54,8 @@ describe("ShopSettingsPage", () => {
     });
 
     const store = configureStore({
-      reducer: { [baseApi.reducerPath]: baseApi.reducer, auth: authReducer },
-      preloadedState: {
-        auth: {
-          user: null,
-          isAuthenticated: false,
-          userLoading: false,
-          seller: {
-            _id: "s1",
-            name: "Tech Shop",
-            description: "Best shop",
-            address: "123 Market St",
-            phoneNumber: "1234567890",
-            zipCode: "10001",
-          } as never,
-          isSeller: true,
-          sellerLoading: false,
-        },
-      },
+      reducer: { [baseApi.reducerPath]: baseApi.reducer },
+      middleware: (getDefault) => getDefault().concat(baseApi.middleware),
     });
 
     const { container } = render(

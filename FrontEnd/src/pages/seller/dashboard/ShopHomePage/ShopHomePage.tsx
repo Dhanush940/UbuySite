@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom";
-import { useAppSelector } from "@/store";
+import { useGetSellerQuery } from "@/store/api/authApi";
 import {
   useGetShopEventsQuery,
   useGetShopInfoQuery,
@@ -12,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export function ShopHomePage() {
   const { id } = useParams<{ id: string }>();
-  const { seller } = useAppSelector((state) => state.auth);
+  const { data: seller } = useGetSellerQuery();
   const shopId = id ?? seller?._id ?? "";
 
   const { data: shop } = useGetShopInfoQuery(shopId, { skip: !shopId });

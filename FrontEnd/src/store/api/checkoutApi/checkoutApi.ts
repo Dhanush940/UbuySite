@@ -43,6 +43,7 @@ export const checkoutApi = baseApi.injectEndpoints({
     }),
     getStripeApiKey: builder.query<StripeApiKeyResponse, void>({
       query: () => "/payment/stripeapikey",
+      keepUnusedDataFor: 3600,
     }),
     processStripePayment: builder.mutation<
       ProcessPaymentResponse,

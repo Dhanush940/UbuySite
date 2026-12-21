@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Package, Truck } from "lucide-react";
-import { useAppSelector } from "@/store";
+import { useGetUserQuery } from "@/store/api/authApi";
 import { useGetUserOrdersQuery } from "@/store/api/ordersApi";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,7 +19,7 @@ interface UserOrdersTabProps {
 }
 
 export function UserOrdersTab({ refundsOnly = false }: UserOrdersTabProps) {
-  const { user } = useAppSelector((state) => state.auth);
+  const { data: user } = useGetUserQuery();
   const { data: orders = [], isLoading } = useGetUserOrdersQuery(
     user?._id ?? "",
     { skip: !user?._id }

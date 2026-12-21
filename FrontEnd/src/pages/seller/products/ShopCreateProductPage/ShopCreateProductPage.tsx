@@ -4,7 +4,7 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ImagePlus } from "lucide-react";
 import { toast } from "sonner";
-import { useAppSelector } from "@/store";
+import { useGetSellerQuery } from "@/store/api/authApi";
 import { useCreateProductMutation } from "@/store/api/sellerApi";
 import {
   createProductSchema,
@@ -29,7 +29,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 export function ShopCreateProductPage() {
   const navigate = useNavigate();
-  const { seller } = useAppSelector((state) => state.auth);
+  const { data: seller } = useGetSellerQuery();
   const [images, setImages] = useState<string[]>([]);
   const [createProduct, { isLoading }] = useCreateProductMutation();
 
@@ -108,7 +108,9 @@ export function ShopCreateProductPage() {
               <Label htmlFor="prod-name">Product Name</Label>
               <Input id="prod-name" {...register("name")} />
               {errors.name && (
-                <p className="text-xs text-destructive">{errors.name.message}</p>
+                <p className="text-xs text-destructive">
+                  {errors.name.message}
+                </p>
               )}
             </div>
 

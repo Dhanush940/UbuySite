@@ -4,8 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Country, State } from "country-state-city";
 import { MapPin, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { useAppDispatch, useAppSelector } from "@/store";
-import { setUser } from "@/store/slices/authSlice";
+import { useGetUserQuery } from "@/store/api/authApi";
 import {
   useDeleteUserAddressMutation,
   useUpdateUserAddressesMutation,
@@ -36,8 +35,7 @@ import {
 const ADDRESS_TYPES = ["Default", "Home", "Office"] as const;
 
 export function AddressBookTab() {
-  const dispatch = useAppDispatch();
-  const { user } = useAppSelector((state) => state.auth);
+  const { data: user } = useGetUserQuery();
   const [open, setOpen] = useState(false);
 
   const [updateUserAddresses, { isLoading: isAdding }] =
@@ -70,8 +68,7 @@ export function AddressBookTab() {
 
   const onSubmit = async (values: AddressFormValues) => {
     try {
-      const res = await updateUserAddresses(values).unwrap();
-      dispatch(setUser(res.user));
+      await updateUserAddresses(values).unwrap();
       toast.success("Address added successfully!");
       reset();
       setOpen(false);
@@ -83,8 +80,7 @@ export function AddressBookTab() {
   const handleDelete = async (addressId?: string) => {
     if (!addressId) return;
     try {
-      const res = await deleteUserAddress(addressId).unwrap();
-      dispatch(setUser(res.user));
+      await deleteUserAddress(addressId).unwrap();
       toast.success("Address deleted.");
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Failed to delete address."));

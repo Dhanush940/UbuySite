@@ -11,6 +11,7 @@ import {
   UserCircle,
 } from "lucide-react";
 import { useAppSelector } from "@/store";
+import { useGetSellerQuery, useGetUserQuery } from "@/store/api/authApi";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,12 +33,16 @@ export function Header({
   cartCount,
   wishlistCount,
 }: HeaderProps) {
-  const { isAuthenticated, user, isSeller } = useAppSelector(
-    (state) => state.auth
+  const { data: userData, isError: isUserError } = useGetUserQuery();
+  const { data: sellerData, isError: isSellerError } = useGetSellerQuery();
+  const user = isUserError ? null : (userData ?? null);
+  const isAuthenticated = Boolean(user);
+  const isSeller = !isSellerError && Boolean(sellerData);
+  const storeCartCount = useAppSelector(
+    (state) => state.cart?.items.length ?? 0,
   );
-  const storeCartCount = useAppSelector((state) => state.cart?.items.length ?? 0);
   const storeWishlistCount = useAppSelector(
-    (state) => state.wishlist?.items.length ?? 0
+    (state) => state.wishlist?.items.length ?? 0,
   );
   const resolvedCartCount = cartCount ?? storeCartCount;
   const resolvedWishlistCount = wishlistCount ?? storeWishlistCount;

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Banknote, Package, ShoppingBag } from "lucide-react";
-import { useAppSelector } from "@/store";
+import { useGetSellerQuery } from "@/store/api/authApi";
 import { useGetShopProductsQuery } from "@/store/api/catalogApi";
 import { useGetSellerOrdersQuery } from "@/store/api/sellerApi";
 import { ROUTES } from "@/routes/paths";
@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/table";
 
 export function ShopDashboardPage() {
-  const { seller } = useAppSelector((state) => state.auth);
+  const { data: seller } = useGetSellerQuery();
   const shopId = seller?._id ?? "";
 
   const { data: orders = [] } = useGetSellerOrdersQuery(shopId, {

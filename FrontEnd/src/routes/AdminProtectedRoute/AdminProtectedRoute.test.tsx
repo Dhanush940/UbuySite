@@ -1,26 +1,39 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
-import authReducer, { type AuthState } from "@/store/slices/authSlice";
 import { baseApi } from "@/store/api/baseApi";
 import { AdminProtectedRoute } from "./AdminProtectedRoute";
 
-function renderRoute(authState: Partial<AuthState> = {}) {
+const mockUseGetUserQuery = vi.fn();
+
+vi.mock("@/store/api/authApi", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/store/api/authApi")>();
+  return {
+    ...actual,
+    useGetUserQuery: () => mockUseGetUserQuery(),
+  };
+});
+
+function renderRoute(
+  authState: {
+    user?: unknown;
+    isAuthenticated?: boolean;
+    isLoading?: boolean;
+    isFetching?: boolean;
+  } = {}
+) {
+  mockUseGetUserQuery.mockReturnValue({
+    data: authState.user ?? (authState.isAuthenticated ? { _id: "u1", role: "user" } : null),
+    isLoading: authState.isLoading ?? false,
+    isFetching: authState.isFetching ?? false,
+    isError: false,
+  });
+
   const store = configureStore({
-    reducer: { [baseApi.reducerPath]: baseApi.reducer, auth: authReducer },
-    preloadedState: {
-      auth: {
-        user: null,
-        isAuthenticated: false,
-        userLoading: false,
-        seller: null,
-        isSeller: false,
-        sellerLoading: false,
-        ...authState,
-      },
-    },
+    reducer: { [baseApi.reducerPath]: baseApi.reducer },
+    middleware: (getDefault) => getDefault().concat(baseApi.middleware),
   });
 
   return render(
@@ -44,8 +57,12 @@ function renderRoute(authState: Partial<AuthState> = {}) {
 }
 
 describe("AdminProtectedRoute", () => {
-  it("renders loader while userLoading is true", () => {
-    renderRoute({ userLoading: true });
+  beforeEach(() => {
+    mockUseGetUserQuery.mockReset();
+  });
+
+  it("renders loader while isLoading is true", () => {
+    renderRoute({ isLoading: true, isFetching: true });
     expect(screen.getByRole("status", { name: "Loading" })).toBeInTheDocument();
   });
 
@@ -55,12 +72,12 @@ describe("AdminProtectedRoute", () => {
   });
 
   it("redirects to / when authenticated user is not Admin", () => {
-    renderRoute({ isAuthenticated: true, user: { _id: "u1", role: "user" } as never });
+    renderRoute({ isAuthenticated: true, user: { _id: "u1", role: "user" } });
     expect(screen.getByText("Home Page")).toBeInTheDocument();
   });
 
   it("renders children when user is Admin", () => {
-    renderRoute({ isAuthenticated: true, user: { _id: "u1", role: "Admin" } as never });
+    renderRoute({ isAuthenticated: true, user: { _id: "u1", role: "Admin" } });
     expect(screen.getByText("Admin Content")).toBeInTheDocument();
   });
 });

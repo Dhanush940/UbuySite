@@ -9,9 +9,7 @@ import {
   User as UserIcon,
 } from "lucide-react";
 import { toast } from "sonner";
-import { useAppDispatch, useAppSelector } from "@/store";
-import { useLogoutUserMutation } from "@/store/api/authApi";
-import { clearUser } from "@/store/slices/authSlice";
+import { useGetUserQuery, useLogoutUserMutation } from "@/store/api/authApi";
 import { getApiErrorMessage } from "@/lib/error";
 import { ROUTES } from "@/routes/paths";
 import { ProfileInfoTab } from "@/components/profile/ProfileInfoTab";
@@ -23,14 +21,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export function ProfilePage() {
   const navigate = useNavigate();
-  const dispatch = useAppDispatch();
-  const { user } = useAppSelector((state) => state.auth);
+  const { data: user } = useGetUserQuery();
   const [logoutUser, { isLoading: isLoggingOut }] = useLogoutUserMutation();
 
   const handleLogout = async () => {
     try {
       await logoutUser().unwrap();
-      dispatch(clearUser());
       toast.success("Logged out successfully");
       navigate(ROUTES.LOGIN);
     } catch (err) {

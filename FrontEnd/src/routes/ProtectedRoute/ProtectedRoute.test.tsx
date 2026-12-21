@@ -2,32 +2,44 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
-import { describe, expect, it } from "vitest";
-import authReducer, { type AuthState } from "@/store/slices/authSlice";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { baseApi } from "@/store/api/baseApi";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { AdminProtectedRoute } from "../AdminProtectedRoute";
 
+const mockUseGetUserQuery = vi.fn();
+
+vi.mock("@/store/api/authApi", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/store/api/authApi")>();
+  return {
+    ...actual,
+    useGetUserQuery: () => mockUseGetUserQuery(),
+  };
+});
+
 function renderWithAuth(
   ui: React.ReactNode,
-  authOverrides: Partial<AuthState> = {}
+  authOverrides: {
+    user?: unknown;
+    isAuthenticated?: boolean;
+    isLoading?: boolean;
+    isFetching?: boolean;
+  } = {}
 ) {
+  mockUseGetUserQuery.mockReturnValue({
+    data:
+      authOverrides.user ??
+      (authOverrides.isAuthenticated ? { _id: "u1", name: "User" } : null),
+    isLoading: authOverrides.isLoading ?? false,
+    isFetching: authOverrides.isFetching ?? false,
+    isError: false,
+  });
+
   const store = configureStore({
     reducer: {
       [baseApi.reducerPath]: baseApi.reducer,
-      auth: authReducer,
     },
-    preloadedState: {
-      auth: {
-        user: null,
-        isAuthenticated: false,
-        userLoading: false,
-        seller: null,
-        isSeller: false,
-        sellerLoading: false,
-        ...authOverrides,
-      },
-    },
+    middleware: (getDefault) => getDefault().concat(baseApi.middleware),
   });
 
   return render(
@@ -44,12 +56,16 @@ function renderWithAuth(
 }
 
 describe("Route guards", () => {
-  it("renders loader while userLoading is true", () => {
+  beforeEach(() => {
+    mockUseGetUserQuery.mockReset();
+  });
+
+  it("renders loader while isLoading is true", () => {
     renderWithAuth(
       <ProtectedRoute>
         <div>Protected Content</div>
       </ProtectedRoute>,
-      { userLoading: true }
+      { isLoading: true, isFetching: true }
     );
     expect(screen.getByRole("status", { name: "Loading" })).toBeInTheDocument();
   });

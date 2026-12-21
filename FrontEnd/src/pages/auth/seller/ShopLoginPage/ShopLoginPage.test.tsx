@@ -5,14 +5,15 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import { toast } from "sonner";
-import authReducer from "@/store/slices/authSlice";
 import { baseApi } from "@/store/api/baseApi";
 import { ShopLoginPage } from "./ShopLoginPage";
 
 const mockLoginShop = vi.fn();
+const mockUseGetSellerQuery = vi.fn();
 
 vi.mock("@/store/api/authApi", () => ({
   useLoginShopMutation: () => [mockLoginShop, { isLoading: false }],
+  useGetSellerQuery: () => mockUseGetSellerQuery(),
 }));
 
 vi.mock("sonner", () => ({
@@ -25,12 +26,19 @@ vi.mock("sonner", () => ({
 describe("ShopLoginPage", () => {
   it("validates fields and submits shop login", async () => {
     const user = userEvent.setup();
+    mockUseGetSellerQuery.mockReturnValue({
+      data: null,
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+    });
     mockLoginShop.mockReturnValue({
       unwrap: () => Promise.resolve({ success: true }),
     });
 
     const store = configureStore({
-      reducer: { [baseApi.reducerPath]: baseApi.reducer, auth: authReducer },
+      reducer: { [baseApi.reducerPath]: baseApi.reducer },
+      middleware: (getDefault) => getDefault().concat(baseApi.middleware),
     });
 
     render(
@@ -58,18 +66,16 @@ describe("ShopLoginPage", () => {
       unwrap: () => Promise.reject({ data: { message: "Invalid credentials" } }),
     });
 
+    mockUseGetSellerQuery.mockReturnValue({
+      data: { _id: "s1" },
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+    });
+
     const store = configureStore({
-      reducer: { [baseApi.reducerPath]: baseApi.reducer, auth: authReducer },
-      preloadedState: {
-        auth: {
-          user: null,
-          isAuthenticated: false,
-          userLoading: false,
-          seller: { _id: "s1" } as never,
-          isSeller: true,
-          sellerLoading: false,
-        },
-      },
+      reducer: { [baseApi.reducerPath]: baseApi.reducer },
+      middleware: (getDefault) => getDefault().concat(baseApi.middleware),
     });
 
     render(
@@ -84,8 +90,15 @@ describe("ShopLoginPage", () => {
     );
     expect(screen.getByText("Seller Dashboard")).toBeInTheDocument();
 
+    mockUseGetSellerQuery.mockReturnValue({
+      data: null,
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+    });
     const store2 = configureStore({
-      reducer: { [baseApi.reducerPath]: baseApi.reducer, auth: authReducer },
+      reducer: { [baseApi.reducerPath]: baseApi.reducer },
+      middleware: (getDefault) => getDefault().concat(baseApi.middleware),
     });
     render(
       <Provider store={store2}>

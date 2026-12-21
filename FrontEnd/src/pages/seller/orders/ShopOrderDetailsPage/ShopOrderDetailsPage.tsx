@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
-import { useAppSelector } from "@/store";
+import { useGetSellerQuery } from "@/store/api/authApi";
 import {
   useApproveOrderRefundMutation,
   useGetSellerOrdersQuery,
@@ -37,7 +37,7 @@ const REFUND_STATUSES = ["Processing refund", "Refund Success"] as const;
 export function ShopOrderDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { seller } = useAppSelector((state) => state.auth);
+  const { data: seller } = useGetSellerQuery();
   const { data: orders = [], isLoading } = useGetSellerOrdersQuery(
     seller?._id ?? "",
     { skip: !seller?._id }

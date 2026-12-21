@@ -5,7 +5,6 @@ import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import { describe, expect, it } from "vitest";
 import type { Product } from "@/types";
-import authReducer from "@/store/slices/authSlice";
 import cartReducer from "@/store/slices/cartSlice";
 import wishlistReducer from "@/store/slices/wishlistSlice";
 import { baseApi } from "@/store/api/baseApi";
@@ -41,7 +40,6 @@ function renderProductCard() {
   const store = configureStore({
     reducer: {
       [baseApi.reducerPath]: baseApi.reducer,
-      auth: authReducer,
       cart: cartReducer,
       wishlist: wishlistReducer,
     },

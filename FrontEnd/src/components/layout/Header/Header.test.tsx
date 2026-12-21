@@ -3,28 +3,47 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
-import { describe, expect, it } from "vitest";
-import authReducer from "@/store/slices/authSlice";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { baseApi } from "@/store/api/baseApi";
 import { Header } from "./Header";
 
-function renderHeader(preloadedAuth = {}) {
+const mockUseGetUserQuery = vi.fn();
+const mockUseGetSellerQuery = vi.fn();
+
+vi.mock("@/store/api/authApi", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/store/api/authApi")>();
+  return {
+    ...actual,
+    useGetUserQuery: () => mockUseGetUserQuery(),
+    useGetSellerQuery: () => mockUseGetSellerQuery(),
+  };
+});
+
+function renderHeader(
+  preloadedAuth: {
+    user?: unknown;
+    isAuthenticated?: boolean;
+    isSeller?: boolean;
+  } = {}
+) {
+  mockUseGetUserQuery.mockReturnValue({
+    data: preloadedAuth.user ?? (preloadedAuth.isAuthenticated ? { _id: "u1", name: "User" } : null),
+    isLoading: false,
+    isFetching: false,
+    isError: false,
+  });
+  mockUseGetSellerQuery.mockReturnValue({
+    data: preloadedAuth.isSeller ? { _id: "s1", name: "Shop" } : null,
+    isLoading: false,
+    isFetching: false,
+    isError: false,
+  });
+
   const store = configureStore({
     reducer: {
       [baseApi.reducerPath]: baseApi.reducer,
-      auth: authReducer,
     },
-    preloadedState: {
-      auth: {
-        user: null,
-        isAuthenticated: false,
-        userLoading: false,
-        seller: null,
-        isSeller: false,
-        sellerLoading: false,
-        ...preloadedAuth,
-      },
-    },
+    middleware: (getDefault) => getDefault().concat(baseApi.middleware),
   });
 
   return render(
@@ -37,6 +56,11 @@ function renderHeader(preloadedAuth = {}) {
 }
 
 describe("Header", () => {
+  beforeEach(() => {
+    mockUseGetUserQuery.mockReset();
+    mockUseGetSellerQuery.mockReset();
+  });
+
   it("renders brand logo, navigation links, and cart/wishlist counts", () => {
     renderHeader();
     expect(screen.getByText("UBuy")).toBeInTheDocument();

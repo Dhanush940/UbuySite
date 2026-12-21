@@ -3,8 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Banknote, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { useAppDispatch, useAppSelector } from "@/store";
-import { setSeller } from "@/store/slices/authSlice";
+import { useGetSellerQuery } from "@/store/api/authApi";
 import {
   useCreateWithdrawRequestMutation,
   useDeleteWithdrawMethodMutation,
@@ -30,8 +29,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export function ShopWithdrawMoneyPage() {
-  const dispatch = useAppDispatch();
-  const { seller } = useAppSelector((state) => state.auth);
+  const { data: seller } = useGetSellerQuery();
   const [methodDialogOpen, setMethodDialogOpen] = useState(false);
   const [withdrawAmount, setWithdrawAmount] = useState("50");
 
@@ -63,10 +61,9 @@ export function ShopWithdrawMoneyPage() {
 
   const onSaveMethod = async (values: WithdrawMethodFormValues) => {
     try {
-      const res = await updatePaymentMethods({
+      await updatePaymentMethods({
         withdrawMethod: values,
       }).unwrap();
-      dispatch(setSeller(res.seller));
       toast.success("Withdraw method added!");
       reset();
       setMethodDialogOpen(false);
@@ -77,8 +74,7 @@ export function ShopWithdrawMoneyPage() {
 
   const handleDeleteMethod = async () => {
     try {
-      const res = await deleteWithdrawMethod().unwrap();
-      dispatch(setSeller(res.seller));
+      await deleteWithdrawMethod().unwrap();
       toast.success("Withdraw method removed.");
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Failed to remove withdraw method."));

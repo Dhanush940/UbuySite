@@ -4,7 +4,7 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ImagePlus } from "lucide-react";
 import { toast } from "sonner";
-import { useAppSelector } from "@/store";
+import { useGetSellerQuery } from "@/store/api/authApi";
 import { useCreateEventMutation } from "@/store/api/sellerApi";
 import {
   createEventSchema,
@@ -29,7 +29,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 export function ShopCreateEventPage() {
   const navigate = useNavigate();
-  const { seller } = useAppSelector((state) => state.auth);
+  const { data: seller } = useGetSellerQuery();
   const [images, setImages] = useState<string[]>([]);
   const [createEvent, { isLoading }] = useCreateEventMutation();
 

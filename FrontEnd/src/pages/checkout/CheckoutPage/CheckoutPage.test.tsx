@@ -3,12 +3,31 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { baseApi } from "@/store/api/baseApi";
-import authReducer from "@/store/slices/authSlice";
 import cartReducer from "@/store/slices/cartSlice";
 import type { CartItem } from "@/types";
 import { CheckoutPage } from "./CheckoutPage";
+
+vi.mock("@/store/api/authApi", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/store/api/authApi")>();
+  return {
+    ...actual,
+    useGetUserQuery: () => ({
+      data: {
+        _id: "u1",
+        name: "Jane Doe",
+        email: "jane@example.com",
+        role: "user",
+        avatar: { url: "" },
+        addresses: [],
+      },
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+    }),
+  };
+});
 
 const sampleItem: CartItem = {
   _id: "p1",
@@ -39,27 +58,11 @@ function renderCheckout(items: CartItem[] = [sampleItem]) {
   const store = configureStore({
     reducer: {
       [baseApi.reducerPath]: baseApi.reducer,
-      auth: authReducer,
       cart: cartReducer,
     },
     middleware: (getDefaultMiddleware) =>
       getDefaultMiddleware().concat(baseApi.middleware),
     preloadedState: {
-      auth: {
-        user: {
-          _id: "u1",
-          name: "Jane Doe",
-          email: "jane@example.com",
-          role: "user",
-          avatar: { url: "" },
-          addresses: [],
-        },
-        isAuthenticated: true,
-        userLoading: false,
-        seller: null,
-        isSeller: false,
-        sellerLoading: false,
-      },
       cart: { items },
     },
   });

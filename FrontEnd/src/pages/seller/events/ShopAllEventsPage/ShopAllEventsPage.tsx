@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { useAppSelector } from "@/store";
+import { useGetSellerQuery } from "@/store/api/authApi";
 import { useGetShopEventsQuery } from "@/store/api/catalogApi";
 import { useDeleteShopEventMutation } from "@/store/api/sellerApi";
 import { getApiErrorMessage } from "@/lib/error";
@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/table";
 
 export function ShopAllEventsPage() {
-  const { seller } = useAppSelector((state) => state.auth);
+  const { data: seller } = useGetSellerQuery();
   const { data: events = [], isLoading } = useGetShopEventsQuery(
     seller?._id ?? "",
     { skip: !seller?._id }

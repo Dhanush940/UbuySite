@@ -5,7 +5,6 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import { toast } from "sonner";
-import authReducer from "@/store/slices/authSlice";
 import cartReducer from "@/store/slices/cartSlice";
 import { baseApi } from "@/store/api/baseApi";
 import { saveLatestOrderDraft } from "@/lib/checkout";
@@ -36,6 +35,19 @@ vi.mock("@paypal/react-paypal-js", () => ({
   PayPalButtons: () => <div data-testid="paypal-buttons" />,
 }));
 
+vi.mock("@/store/api/authApi", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/store/api/authApi")>();
+  return {
+    ...actual,
+    useGetUserQuery: () => ({
+      data: { _id: "u1", name: "Alice", email: "a@b.com" },
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+    }),
+  };
+});
+
 vi.mock("@/store/api/checkoutApi", () => ({
   useGetStripeApiKeyQuery: () => ({ data: { stripeApikey: "pk_test" } }),
   useProcessStripePaymentMutation: () => [mockProcessPayment, { isLoading: false }],
@@ -53,18 +65,10 @@ function renderPayment() {
   const store = configureStore({
     reducer: {
       [baseApi.reducerPath]: baseApi.reducer,
-      auth: authReducer,
       cart: cartReducer,
     },
+    middleware: (getDefault) => getDefault().concat(baseApi.middleware),
     preloadedState: {
-      auth: {
-        user: { _id: "u1", name: "Alice", email: "a@b.com" } as never,
-        isAuthenticated: true,
-        userLoading: false,
-        seller: null,
-        isSeller: false,
-        sellerLoading: false,
-      },
       cart: { items: [] },
     },
   });

@@ -3,11 +3,23 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
-import authReducer from "@/store/slices/authSlice";
 import { baseApi } from "@/store/api/baseApi";
 import { TrackOrderPage } from "./TrackOrderPage";
 
 const mockUseGetUserOrdersQuery = vi.fn();
+
+vi.mock("@/store/api/authApi", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/store/api/authApi")>();
+  return {
+    ...actual,
+    useGetUserQuery: () => ({
+      data: { _id: "u1", name: "Alice" },
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+    }),
+  };
+});
 
 vi.mock("@/store/api/ordersApi", () => ({
   useGetUserOrdersQuery: (...args: unknown[]) => mockUseGetUserOrdersQuery(...args),
@@ -15,17 +27,8 @@ vi.mock("@/store/api/ordersApi", () => ({
 
 function renderTrackOrder(id = "ord1") {
   const store = configureStore({
-    reducer: { [baseApi.reducerPath]: baseApi.reducer, auth: authReducer },
-    preloadedState: {
-      auth: {
-        user: { _id: "u1", name: "Alice" } as never,
-        isAuthenticated: true,
-        userLoading: false,
-        seller: null,
-        isSeller: false,
-        sellerLoading: false,
-      },
-    },
+    reducer: { [baseApi.reducerPath]: baseApi.reducer },
+    middleware: (getDefault) => getDefault().concat(baseApi.middleware),
   });
   return render(
     <Provider store={store}>

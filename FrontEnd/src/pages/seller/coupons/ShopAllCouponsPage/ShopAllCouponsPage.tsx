@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { useAppSelector } from "@/store";
+import { useGetSellerQuery } from "@/store/api/authApi";
 import {
   useCreateCouponCodeMutation,
   useDeleteCouponCodeMutation,
@@ -37,7 +37,7 @@ import {
 } from "@/components/ui/table";
 
 export function ShopAllCouponsPage() {
-  const { seller } = useAppSelector((state) => state.auth);
+  const { data: seller } = useGetSellerQuery();
   const [open, setOpen] = useState(false);
 
   const { data: coupons = [], isLoading } = useGetShopCouponsQuery(

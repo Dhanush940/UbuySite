@@ -3,8 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Camera } from "lucide-react";
 import { toast } from "sonner";
-import { useAppDispatch, useAppSelector } from "@/store";
-import { setUser } from "@/store/slices/authSlice";
+import { useGetUserQuery } from "@/store/api/authApi";
 import {
   useUpdateUserAvatarMutation,
   useUpdateUserInfoMutation,
@@ -22,8 +21,7 @@ import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
 
 export function ProfileInfoTab() {
-  const dispatch = useAppDispatch();
-  const { user } = useAppSelector((state) => state.auth);
+  const { data: user } = useGetUserQuery();
   const [updateUserInfo, { isLoading: isUpdatingInfo }] =
     useUpdateUserInfoMutation();
   const [updateUserAvatar, { isLoading: isUpdatingAvatar }] =
@@ -63,8 +61,7 @@ export function ProfileInfoTab() {
     reader.onload = async () => {
       if (typeof reader.result !== "string") return;
       try {
-        const res = await updateUserAvatar({ avatar: reader.result }).unwrap();
-        dispatch(setUser(res.user));
+        await updateUserAvatar({ avatar: reader.result }).unwrap();
         toast.success("Avatar updated successfully!");
       } catch (err) {
         toast.error(getApiErrorMessage(err, "Failed to update avatar."));
@@ -75,8 +72,7 @@ export function ProfileInfoTab() {
 
   const onSubmit = async (values: ProfileInfoFormValues) => {
     try {
-      const res = await updateUserInfo(values).unwrap();
-      dispatch(setUser(res.user));
+      await updateUserInfo(values).unwrap();
       reset({ ...values, password: "" });
       toast.success("Profile updated successfully!");
     } catch (err) {

@@ -1,12 +1,4 @@
 import { baseApi } from "../baseApi";
-import {
-  clearSeller,
-  clearUser,
-  setSeller,
-  setSellerLoading,
-  setUser,
-  setUserLoading,
-} from "@/store/slices/authSlice";
 import type { Shop, User } from "@/types";
 
 interface UserResponse {
@@ -43,18 +35,10 @@ export interface CreateShopPayload {
 
 export const authApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getUser: builder.query<UserResponse, void>({
+    getUser: builder.query<User | null, void>({
       query: () => "/user/getuser",
+      transformResponse: (res: UserResponse) => res.user ?? null,
       providesTags: ["User"],
-      async onQueryStarted(_, { dispatch, queryFulfilled }) {
-        dispatch(setUserLoading(true));
-        try {
-          const { data } = await queryFulfilled;
-          dispatch(setUser(data.user));
-        } catch {
-          dispatch(clearUser());
-        }
-      },
     }),
     loginUser: builder.mutation<
       UserResponse,
@@ -69,7 +53,11 @@ export const authApi = baseApi.injectEndpoints({
       async onQueryStarted(_, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
-          dispatch(setUser(data.user));
+          if (data?.user) {
+            dispatch(
+              authApi.util.upsertQueryData("getUser", undefined, data.user),
+            );
+          }
         } catch {
           // Handled by caller
         }
@@ -93,7 +81,9 @@ export const authApi = baseApi.injectEndpoints({
         try {
           const { data } = await queryFulfilled;
           if (data?.user) {
-            dispatch(setUser(data.user));
+            dispatch(
+              authApi.util.upsertQueryData("getUser", undefined, data.user),
+            );
           }
         } catch {
           // Handled by caller
@@ -105,28 +95,19 @@ export const authApi = baseApi.injectEndpoints({
         url: "/user/logout",
         method: "GET",
       }),
-      invalidatesTags: ["User"],
       async onQueryStarted(_, { dispatch, queryFulfilled }) {
         try {
           await queryFulfilled;
-          dispatch(clearUser());
+          dispatch(authApi.util.upsertQueryData("getUser", undefined, null));
         } catch {
           // Handled by caller
         }
       },
     }),
-    getSeller: builder.query<SellerResponse, void>({
+    getSeller: builder.query<Shop | null, void>({
       query: () => "/shop/getSeller",
+      transformResponse: (res: SellerResponse) => res.seller ?? null,
       providesTags: ["Seller"],
-      async onQueryStarted(_, { dispatch, queryFulfilled }) {
-        dispatch(setSellerLoading(true));
-        try {
-          const { data } = await queryFulfilled;
-          dispatch(setSeller(data.seller));
-        } catch {
-          dispatch(clearSeller());
-        }
-      },
     }),
     loginShop: builder.mutation<
       SellerResponse,
@@ -141,7 +122,11 @@ export const authApi = baseApi.injectEndpoints({
       async onQueryStarted(_, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
-          dispatch(setSeller(data.seller));
+          if (data?.seller) {
+            dispatch(
+              authApi.util.upsertQueryData("getSeller", undefined, data.seller),
+            );
+          }
         } catch {
           // Handled by caller
         }
@@ -168,7 +153,9 @@ export const authApi = baseApi.injectEndpoints({
         try {
           const { data } = await queryFulfilled;
           if (data?.seller) {
-            dispatch(setSeller(data.seller));
+            dispatch(
+              authApi.util.upsertQueryData("getSeller", undefined, data.seller),
+            );
           }
         } catch {
           // Handled by caller
@@ -180,11 +167,10 @@ export const authApi = baseApi.injectEndpoints({
         url: "/shop/logout",
         method: "GET",
       }),
-      invalidatesTags: ["Seller"],
       async onQueryStarted(_, { dispatch, queryFulfilled }) {
         try {
           await queryFulfilled;
-          dispatch(clearSeller());
+          dispatch(authApi.util.upsertQueryData("getSeller", undefined, null));
         } catch {
           // Handled by caller
         }
